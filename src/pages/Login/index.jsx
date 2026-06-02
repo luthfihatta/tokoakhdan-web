@@ -51,7 +51,7 @@ const Login = () => {
       <div className="login-right">
         
         <div className="form-wrapper">
-          <div className="brand-title">TokoAkhdan</div>
+          <div className="brand-title">Toko Akhdan</div>
           
           <div className="welcome-text">
             {isLoginView ? "Selamat Datang!" : "Lupa Password"}
