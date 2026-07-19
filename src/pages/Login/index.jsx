@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom'; // 1. MENGIMPOR FITUR NAVIGASI
+import api from '../../utils/api'; // MENGIMPOR KONFIGURASI AXIOS INTERCEPTOR
 import './Login.css';
 import logoToko from '../../assets/logo.png'; 
 
@@ -11,17 +12,31 @@ const Login = () => {
   // 2. MENGAKTIFKAN FITUR NAVIGASI
   const navigate = useNavigate(); 
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     
     if (isLoginView) {
-      // 3. LOGIKA FAKE LOGIN
-      if (email === 'admin@gmail.com' && password === 'admin') {
-        // Jika benar, langsung pindah ke halaman Dashboard
+      try {
+        // Melakukan request ke API Laravel
+        const response = await api.post('/login', {
+          email: email,
+          password: password
+        });
+
+        // Jika berhasil, simpan token dan nama user ke LocalStorage
+        localStorage.setItem('auth_token', response.data.access_token);
+        localStorage.setItem('user_name', response.data.user.name);
+
+        // Pindah ke halaman Dashboard setelah login sukses
         navigate('/dashboard'); 
-      } else {
-        // Jika salah, munculkan peringatan
-        alert('Data salah! Coba gunakan Email: admin@gmail.com dan Password: admin');
+
+      } catch (error) {
+        // Logika handling error tanpa mengubah UI komponen (menggunakan alert)
+        if (error.response && error.response.status === 401) {
+          alert('Email atau Password salah! Gunakan akun dari seeder: akhdan@gmail.com');
+        } else {
+          alert('Terjadi masalah pada koneksi server backend. Pastikan server Laravel sudah berjalan.');
+        }
       }
     } else {
       alert(`Kode pemulihan telah dikirim ke: ${email}`);
@@ -60,9 +75,9 @@ const Login = () => {
           <form onSubmit={handleSubmit}>
             <div className="input-container">
               <input 
-                type="text" 
+                type="email" 
                 className="custom-input"
-                placeholder="admin@gmail.com" 
+                placeholder="akhdan@gmail.com" 
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required

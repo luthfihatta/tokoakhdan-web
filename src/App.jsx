@@ -1,43 +1,47 @@
-import React, { Suspense, lazy } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import React, { lazy, Suspense } from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import AuthLayout from './Layouts/AuthLayout';
+import MainLayout from './Layouts/MainLayout';
 
-const AuthLayout = lazy(() => import('./Layouts/AuthLayout'));
-const MainLayout = lazy(() => import('./Layouts/MainLayout'));
-
-const Login = lazy(() => import('./pages/Login/index'));
-const Dashboard = lazy(() => import('./pages/Dashboard/index'));
-
-// Komponen Loading sederhana saat Suspense sedang memuat halaman
-const LoadingScreen = () => (
-  <div style={{ display: 'flex', height: '100vh', justifyContent: 'center', alignItems: 'center' }}>
-    <h2>Memuat halaman...</h2>
-  </div>
-);
+// Penerapan Lazy Loading untuk performa optimal
+const Login = lazy(() => import('./pages/Login'));
+const Dashboard = lazy(() => import('./pages/Dashboard'));
+const Barang = lazy(() => import('./pages/Barang'));
+const TransaksiPoS = lazy(() => import('./pages/TransaksiPoS'));
+const TransaksiEceran = lazy(() => import('./pages/TransaksiEceran'));
+const Sales = lazy(() => import('./pages/Sales'));
+const Laporan = lazy(() => import('./pages/Laporan'));
 
 function App() {
   return (
-    <BrowserRouter>
-      {/* 2. Menerapkan Suspense untuk membungkus rute */}
-      <Suspense fallback={<LoadingScreen />}>
+    <Router>
+      {/* Suspense menangani state loading transisi antar halaman */}
+      <Suspense fallback={
+        <div className="flex h-screen items-center justify-center bg-gray-50">
+          <div className="h-10 w-10 animate-spin rounded-full border-4 border-blue-600 border-t-transparent"></div>
+        </div>
+      }>
         <Routes>
-          
-          {/* RUTE AUTH: Menggunakan AuthLayout (Tanpa Sidebar) */}
+          {/* Rute Otentikasi */}
           <Route element={<AuthLayout />}>
             <Route path="/login" element={<Login />} />
           </Route>
 
-          {/* RUTE MAIN: Menggunakan MainLayout (Ada Sidebar & Navbar) */}
+          {/* Rute Utama Aplikasi (Memerlukan Login) */}
           <Route element={<MainLayout />}>
             <Route path="/dashboard" element={<Dashboard />} />
-            {/* Nanti route Barang, Laporan, dll ditambah di sini */}
+            <Route path="/barang" element={<Barang />} />
+            <Route path="/transaksi/pos" element={<TransaksiPoS />} />
+            <Route path="/transaksi/eceran" element={<TransaksiEceran />} />
+            <Route path="/sales" element={<Sales />} />
+            <Route path="/laporan" element={<Laporan />} />
           </Route>
 
-          {/* Redirect otomatis: Kalau user asal ketik URL, kembalikan ke Login */}
+          {/* Pengalihan Rute Default */}
           <Route path="*" element={<Navigate to="/login" replace />} />
-
         </Routes>
       </Suspense>
-    </BrowserRouter>
+    </Router>
   );
 }
 
